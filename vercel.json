@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "rewrites": [
+    { "source": "/atividade/:id/", "destination": "/api/atividade?id=:id" },
+    { "source": "/atividade/:id", "destination": "/api/atividade?id=:id" }
+  ],
   "redirects": [
     {
       "source": "/home/",

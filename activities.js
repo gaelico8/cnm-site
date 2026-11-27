@@ -59,14 +59,14 @@
       return '<article class="card"><div class="top" style="background:var(' + tvar + ')"></div><div class="body">' +
         '<div class="head"><div class="corner"><span class="badge" style="background:color-mix(in srgb,var(' + tvar + ') 16%,transparent);color:var(' + tvar + ')">' + esc(tlabel) + '</span>' +
         (dif ? '<span class="badge soft">' + esc(dif) + '</span>' : '') + '</div>' +
-        '<h3>' + esc(e.titulo) + '</h3></div>' +
+        '<h3><a href="/atividade/' + encodeURIComponent(e.id) + '/" style="color:inherit;text-decoration:none">' + esc(e.titulo) + '</a></h3></div>' +
         '<div class="guia-row"><div class="avatar sm" style="background:' + bg + '">' + iniciais(guiaNome) + (extra ? '<span class="plus">' + extra + '</span>' : '') + '</div>' +
         '<div class="guia-txt"><span class="lbl">Guia responsável</span><span class="nm">' + esc(guiaNome) + '</span></div></div>' +
         '<div class="meta"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' + esc(fmtData(e.data_inicio, e.horario_inicio)) + '</div>' +
         '<div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(e.local || "") + '</div></div>' +
         '<div><div class="vbar"><span style="width:' + pct + '%;background:' + bar + '"></span></div>' +
         '<div class="vlbl"><span>' + disp + ' de ' + total + ' vagas</span><span>' + (disp === 0 ? "Lotada" : "Aberta") + '</span></div></div>' +
-        '<div class="cta-row"><a class="btn btn-ghost" href="' + APP + '" target="_blank" rel="noopener" style="width:100%">Inscreva-se</a></div>' +
+        '<div class="cta-row"><a class="btn btn-ghost" href="/atividade/' + encodeURIComponent(e.id) + '/" style="width:100%">Ver detalhes e inscrever-se</a></div>' +
         '</div></article>';
     }).join("");
   }

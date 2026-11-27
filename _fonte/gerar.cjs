@@ -18,7 +18,9 @@ const RAIZ = path.resolve(__dirname, "..");
 // Localmente, aponte SAIDA para fora do Google Drive.
 const SAIDA = path.resolve(process.env.SAIDA || path.join(RAIZ, "dist"));
 // Endereço público, usado nas prévias de link (WhatsApp/Facebook exigem URL absoluta).
-const SITE_URL = (process.env.SITE_URL || "https://novosite.niteroiense.org.br").replace(/\/$/, "");
+// Desde a virada (26/11/2026) o site responde em niteroiense.org.br; o www e o
+// novosite redirecionam para lá.
+const SITE_URL = (process.env.SITE_URL || "https://niteroiense.org.br").replace(/\/$/, "");
 // Banco do painel: o que a diretoria publica. Chave pública (a mesma da agenda da home);
 // ela só enxerga o que está publicado.
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://ijbezuisiudyxktqoaaf.supabase.co";
@@ -427,7 +429,7 @@ function documento({ rota, titulo, descricao, corpoHtml, imagem, tipo = "website
 <meta property="og:site_name" content="CNM — Clube Niteroiense de Montanhismo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#16357A">
-<link rel="canonical" href="https://www.niteroiense.org.br${rota}">
+<link rel="canonical" href="${esc(SITE_URL + rota)}">
 <link rel="icon" type="image/png" href="/assets/logo.png">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -907,6 +909,27 @@ function copiarEstaticos() {
   for (const pasta of ["assets", "wp-content"]) copiar(path.join(RAIZ, pasta), path.join(SAIDA, pasta));
 }
 
+/** Modelo da página de UMA atividade (/atividade/<id>/). Quem preenche é a
+ *  função api/atividade.js, na hora do acesso: as atividades mudam a toda
+ *  hora e o link precisa da prévia certa no WhatsApp (título, data, local).
+ *  Marcadores %%...%% são trocados pela função, sempre já escapados. */
+function gerarModeloAtividade() {
+  const html = documento({
+    rota: "/atividade/%%ID%%/", titulo: "%%TITULO%%", descricao: "%%DESC%%", tipo: "article",
+    imagem: "/assets/hero.jpg",
+    corpoHtml: `${heroPagina({ trilha: [{ href: "/#atividades", titulo: "Atividades" }, { titulo: "%%TITULO%%" }], eyebrow: "%%EYEBROW%%", titulo: "%%TITULO%%", foto: null })}
+    <section class="pg-corpo">
+      <div class="wrap pg-grid">
+        <article class="prosa">%%CORPO%%</article>
+        ${lateral(null, "")}
+      </div>
+    </section>`,
+  });
+  const alvo = path.join(SAIDA, "_modelos", "atividade.html");
+  fs.mkdirSync(path.dirname(alvo), { recursive: true });
+  fs.writeFileSync(alvo, html);
+}
+
 // Buscadores (Google, Bing etc.) liberados; robôs que coletam sites para treinar IA, bloqueados.
 // O bloqueio vale para quem respeita o robots.txt — a maioria dos robôs grandes respeita.
 const ROBOS_IA = [
@@ -943,6 +966,7 @@ async function main() {
   for (const s of SECOES) paginaHub(s);
   paginaContato();
   atualizarHome();
+  gerarModeloAtividade();
   gerarRobots();
 
   console.log(`${gerados.length} páginas geradas + home em ${SAIDA}`);
