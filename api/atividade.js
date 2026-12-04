@@ -56,7 +56,7 @@ module.exports = async (req, res) => {
   }
 
   const lista = UUID.test(id)
-    ? await sb(`eventos?select=id,titulo,tipo,descricao,data_inicio,data_fim,horario_inicio,horario_fim,local,vagas_total,vagas_disponiveis,apenas_socios,dificuldade_trilha,dificuldade_escalada,dificuldade_geral,guias_ids,data_limite_inscricao&id=eq.${id}`)
+    ? await sb(`eventos?select=id,titulo,tipo,descricao,data_inicio,data_fim,horario_inicio,horario_fim,local,vagas_total,vagas_disponiveis,apenas_socios,dificuldade_trilha,dificuldade_escalada,dificuldade_geral,guias_ids,data_limite_inscricao,imagem_url&id=eq.${id}`)
     : null;
   const e = lista && lista[0];
 
@@ -91,9 +91,13 @@ module.exports = async (req, res) => {
     e.apenas_socios && ["Quem pode participar", "Exclusiva para sócios do CNM"],
   ].filter(Boolean);
   const texto = String(e.descricao || "").trim().split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  // arte da atividade (migração 41 do painel): só aceita o Storage do clube
+  const imagem = /^https:\/\/ijbezuisiudyxktqoaaf\.supabase\.co\/storage\/v1\/object\/public\//.test(e.imagem_url || "")
+    ? e.imagem_url : null;
   const zap = `https://wa.me/?text=${encodeURIComponent(`${e.titulo} — ${desc}\n${url}`)}`;
 
   const corpo = `
+        ${imagem ? `<figure class="capa-atividade"><img src="${esc(imagem)}" alt="${esc(e.titulo)}"></figure>` : ""}
         <dl class="ficha-atividade">${linhas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
         ${texto}
         <p class="acoes-atividade">
@@ -104,6 +108,8 @@ module.exports = async (req, res) => {
         <p><small>A inscrição é feita no painel do sócio, com o seu e-mail e senha.
         Ainda não é sócio? <a href="/como-participar/">Veja como participar</a>.</small></p>
         <style>
+          .capa-atividade{margin:0 0 1.5rem}
+          .capa-atividade img{display:block;width:100%;max-width:640px;height:auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
           .ficha-atividade{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.2rem;margin:0 0 1.5rem}
           .ficha-atividade dt{font-weight:700;color:var(--ink-soft,#5f6f82)}
           .ficha-atividade dd{margin:0}
@@ -113,6 +119,12 @@ module.exports = async (req, res) => {
 
   res.statusCode = 200;
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  // prévia do WhatsApp com a arte da atividade no lugar da foto geral do site
+  if (imagem) {
+    html = html.replace(/<meta property="og:image" content="[^"]*">/,
+      `<meta property="og:image" content="${esc(imagem)}">
+<meta property="og:image:alt" content="${esc(e.titulo)}">`);
+  }
   return res.end(preencher(html, {
     ID: esc(e.id), TITULO: esc(e.titulo), DESC: esc(desc),
     EYEBROW: esc(`${tipo} · ${dia(e.data_inicio)}`), CORPO: corpo,
